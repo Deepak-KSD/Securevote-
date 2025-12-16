@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SecureVote Election Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Admin-specific styles */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            background: #0f172a;
+        }
+
+        .admin-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-right: 1px solid #334155;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 20px 10px;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #6366f1;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar-brand-icon {
+            font-size: 2rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-nav-item {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-nav-link:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+        }
+
+        .sidebar-nav-link.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .sidebar-nav-icon {
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 0;
+        }
+
+        .top-header {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            color: #f1f5f9;
+            margin-bottom: 5px;
+        }
+
+        .header-breadcrumb {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-security {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            color: #10b981;
+            font-size: 0.85rem;
+        }
+
+        .header-session {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .header-admin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 8px;
+            color: #94a3b8;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .content-area {
+            padding: 40px;
+            max-width: 1400px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #475569;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-card-title {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card-icon {
+            font-size: 2rem;
+            opacity: 0.6;
+        }
+
+        .stat-card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-label {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .section-card {
+            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .section-card-title {
+            font-size: 1.5rem;
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .section-card-subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table thead {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .data-table th {
+            padding: 16px;
+            text-align: left;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #334155;
+        }
+
+        .data-table td {
+            padding: 16px;
+            color: #cbd5e1;
+            border-bottom: 1px solid #334155;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-info {
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: rgba(99, 102, 241, 0.2);
+            color: #6366f1;
+        }
+
+        .btn-edit:hover {
+            background: #6366f1;
+            color: white;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-view {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .btn-view:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        .search-filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .filter-dropdown {
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .modal-subtitle {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-help {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 1.3rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .empty-state-text {
+            font-size: 0.95rem;
+        }
+
+        .candidate-photo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #334155;
+        }
+
+        .candidate-photo-placeholder {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .admin-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .top-header {
+                padding: 16px 20px;
+            }
+            .content-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0a0e27; display: flex; align-items: center; justify-content: center; z-index: 9999;">
+        <div style="text-align: center; color: white;">
+            <div style="font-size: 3rem; margin-bottom: 20px;">🗳️</div>
+            <div style="font-size: 1.2rem; opacity: 0.8;">Verifying admin access...</div>
+            <div style="margin-top: 20px; color: #6366f1; font-size: 0.9rem;">
+                <span style="display: inline-block; animation: pulse 1.5s infinite;">●</span>
+                <span style="display: inline-block; animation: pulse 1.5s infinite 0.2s;">●</span>
+                <span style="display: inline-block; animation: pulse 1.5s infinite 0.4s;">●</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Layout -->
+    <div class="admin-layout" id="mainContent" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-icon">🗳️</span>
+                    <div>
+                        <div>SecureVote</div>
+                        <div style="font-size: 0.7rem; color: #64748b; font-weight: 400;">Admin Portal</div>
+                    </div>
+                </div>
+            </div>
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link active" data-section="dashboard">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" data-section="candidates">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>Candidates</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" data-section="voters">
+                            <span class="sidebar-nav-icon">🎫</span>
+                            <span>Voters</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" data-section="results">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Results & Analytics</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" data-section="audit">
+                            <span class="sidebar-nav-icon">📋</span>
+                            <span>Audit Logs</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #334155;">
+                        <a class="sidebar-nav-link" id="logoutBtn">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Dashboard Overview</h1>
+                    <div class="header-breadcrumb">
+                        <span>Admin Panel</span> / <span id="breadcrumb">Dashboard</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-security">
+                        <span>🔒</span>
+                        <span>Secure HTTPS</span>
+                    </div>
+                    <div class="header-session" id="sessionTimer">
+                        ⏱️ Session: Active
+                    </div>
+                    <div class="header-admin-info">
+                        <div class="admin-avatar" id="adminAvatar">A</div>
+                        <div>
+                            <div style="color: #f1f5f9; font-weight: 600; font-size: 0.9rem;" id="adminName">Admin</div>
+                            <div style="color: #64748b; font-size: 0.75rem;">Super Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboardSection" class="content-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-title">Total Candidates</div>
+                                <div class="stat-card-icon">👥</div>
+                            </div>
+                            <div class="stat-card-value" id="totalCandidates">0</div>
+                            <div class="stat-card-label">Active candidates</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-title">Registered Voters</div>
+                                <div class="stat-card-icon">🎫</div>
+                            </div>
+                            <div class="stat-card-value" id="totalVoters">0</div>
+                            <div class="stat-card-label">Eligible voters</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-title">Votes Cast</div>
+                                <div class="stat-card-icon">✅</div>
+                            </div>
+                            <div class="stat-card-value" id="totalVotes">0</div>
+                            <div class="stat-card-label">Completed votes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-title">Voter Turnout</div>
+                                <div class="stat-card-icon">📊</div>
+                            </div>
+                            <div class="stat-card-value" id="voterTurnout">0%</div>
+                            <div class="stat-card-label">Participation rate</div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title">Recent Activity</h2>
+                                <p class="section-card-subtitle">Latest administrative actions and system events</p>
+                            </div>
+                        </div>
+                        <div id="recentActivity">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📋</div>
+                                <div class="empty-state-title">No Recent Activity</div>
+                                <div class="empty-state-text">Administrative actions will appear here</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card" style="border: 2px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05);">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title" style="color: #ef4444;">⚠️ System Reset</h2>
+                                <p class="section-card-subtitle">Reset all votes and voting status (DANGER ZONE)</p>
+                            </div>
+                        </div>
+                        <div style="padding: 20px; text-align: center;">
+                            <p style="color: #94a3b8; margin-bottom: 24px; font-size: 0.95rem;">
+                                This will reset all vote counts to 0 and allow all voters to vote again. <br>
+                                <strong style="color: #ef4444;">This action cannot be undone!</strong>
+                            </p>
+                            <button class="btn" id="resetSystemBtn" style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 14px 32px; font-size: 1rem; font-weight: 600; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">
+                                <span style="font-size: 1.2rem;">🔄</span> Reset Voting System
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Candidates Section -->
+                <section id="candidatesSection" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title">Candidate Management</h2>
+                                <p class="section-card-subtitle">Add, edit, and manage election candidates</p>
+                            </div>
+                            <button class="btn btn-primary" id="addCandidateBtn">
+                                <span>➕</span> Add New Candidate
+                            </button>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="candidateSearch" placeholder="Search candidates by name or party...">
+                            </div>
+                            <select class="filter-dropdown" id="candidateFilter">
+                                <option value="all">All Candidates</option>
+                                <option value="active">Active Only</option>
+                                <option value="inactive">Inactive Only</option>
+                            </select>
+                        </div>
+
+                        <div id="candidatesTableContainer">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Photo</th>
+                                        <th>Full Name</th>
+                                        <th>Party</th>
+                                        <th>Votes</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidatesTableBody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Voters Section -->
+                <section id="votersSection" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title">Voter Management</h2>
+                                <p class="section-card-subtitle">Register and manage eligible voters</p>
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <button class="btn btn-secondary" id="importVotersBtn">
+                                    <span>📥</span> Import CSV
+                                </button>
+                                <button class="btn btn-primary" id="addVoterBtn">
+                                    <span>➕</span> Register New Voter
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="voterSearch" placeholder="Search voters by ID, name, or email...">
+                            </div>
+                            <select class="filter-dropdown" id="voterFilter">
+                                <option value="all">All Voters</option>
+                                <option value="voted">Voted</option>
+                                <option value="not-voted">Not Voted</option>
+                                <option value="active">Active</option>
+                            </select>
+                        </div>
+
+                        <div id="votersTableContainer">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Voter ID</th>
+                                        <th>Registration Date</th>
+                                        <th>Voting Status</th>
+                                        <th>Voted At</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="votersTableBody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section id="resultsSection" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title">Election Results & Analytics</h2>
+                                <p class="section-card-subtitle">Real-time voting statistics and analysis</p>
+                            </div>
+                            <button class="btn btn-secondary" id="exportResultsBtn">
+                                <span>📊</span> Export Report
+                            </button>
+                        </div>
+                        <div id="resultsContent">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audit Logs Section -->
+                <section id="auditSection" class="content-section" style="display: none;">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <div>
+                                <h2 class="section-card-title">Audit Logs</h2>
+                                <p class="section-card-subtitle">Immutable record of all administrative actions</p>
+                            </div>
+                            <button class="btn btn-secondary" id="exportAuditBtn">
+                                <span>📄</span> Export Logs
+                            </button>
+                        </div>
+
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="auditSearch" placeholder="Search audit logs...">
+                            </div>
+                            <select class="filter-dropdown" id="auditTypeFilter">
+                                <option value="all">All Actions</option>
+                                <option value="candidate">Candidate Actions</option>
+                                <option value="voter">Voter Actions</option>
+                                <option value="system">System Events</option>
+                            </select>
+                        </div>
+
+                        <div id="auditLogsContainer">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Admin User</th>
+                                        <th>Action Type</th>
+                                        <th>Details</th>
+                                        <th>IP Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditLogsBody">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 40px; color: #64748b;">
+                                            <div>📋</div>
+                                            <div style="margin-top: 10px;">Audit logging feature coming soon</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Candidate Modal -->
+    <div class="modal-overlay" id="candidateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="candidateModalTitle">Add New Candidate</h2>
+                <p class="modal-subtitle">Fill in the candidate information below</p>
+            </div>
+            <form id="candidateForm">
+                <input type="hidden" id="candidateId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-input" id="candidateName" placeholder="e.g., John Smith" required minlength="3" maxlength="100">
+                        <div class="form-help">Minimum 3 characters</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Party Affiliation *</label>
+                        <input type="text" class="form-input" id="candidateParty" placeholder="e.g., Democratic Party" required minlength="2" maxlength="50">
+                        <div class="form-help">Minimum 2 characters</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description / Platform *</label>
+                    <textarea class="form-textarea" id="candidateDescription" placeholder="Brief description of candidate's platform and qualifications..." required minlength="10" maxlength="500"></textarea>
+                    <div class="form-help">Minimum 10 characters, maximum 500</div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelCandidateBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveCandidateBtn">Save Candidate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Voter Modal -->
+    <div class="modal-overlay" id="voterModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Register New Voter</h2>
+                <p class="modal-subtitle">Create a new voter account with secure credentials</p>
+            </div>
+            <form id="voterForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Voter ID *</label>
+                        <input type="text" class="form-input" id="voterIdNew" placeholder="e.g., V12345" required minlength="3" maxlength="20">
+                        <div class="form-help">Unique identifier, min 3 characters</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" class="form-input" id="voterPassword" placeholder="Minimum 6 characters" required minlength="6">
+                        <div class="form-help">Minimum 6 characters</div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelVoterBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Register Voter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2 class="modal-title" style="color: #ef4444;">⚠️ Confirm Deletion</h2>
+                <p class="modal-subtitle" id="deleteMessage">Are you sure you want to delete this item? This action cannot be undone.</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn" id="confirmDeleteBtn" style="background: #ef4444; color: white;">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Container -->
+    <div id="messageContainer" style="position: fixed; top: 20px; right: 20px; z-index: 2000;"></div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Alice Johnson|Party A|0
+Bob Smith|Party B|0
+Carol Davis|Party C|0
+Vijay |TVK|0

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote - SecureVote 2025</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Security Header -->
+        <nav class="navbar secure-navbar" role="navigation" aria-label="Main navigation">
+            <div class="logo">
+                <span class="icon" aria-hidden="true">🗳️</span>
+                <h2>SecureVote 2025</h2>
+                <span class="security-badge" title="Secure Connection">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                    </svg>
+                    HTTPS
+                </span>
+            </div>
+            <div class="nav-links">
+                <div class="session-info">
+                    <span id="sessionTimer" class="session-timer" aria-live="polite"></span>
+                </div>
+                <a href="/admin" class="nav-link admin-link" id="adminLink" style="display: none;">Admin</a>
+                <span id="userInfo" class="user-info" aria-label="Voter information"></span>
+                <button id="logoutBtn" class="btn btn-sm" aria-label="Logout">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Welcome Section -->
+        <div id="welcomeSection" class="welcome-section" role="region" aria-labelledby="welcome-heading">
+            <div class="election-info">
+                <h1 id="welcome-heading">Welcome to the 2025 General Election</h1>
+                <div class="election-meta">
+                    <div class="meta-item">
+                        <strong>Voter ID:</strong> <span id="voterIdDisplay" class="voter-id-display"></span>
+                    </div>
+                    <div class="meta-item">
+                        <strong>Election:</strong> <span>2025 General Election</span>
+                    </div>
+                    <div class="meta-item">
+                        <strong>Deadline:</strong> <span>December 31, 2025, 11:59 PM</span>
+                    </div>
+                </div>
+                <div class="security-notice" role="alert">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                    </svg>
+                    <p><strong>Your vote is anonymous and secure.</strong> Once submitted, your vote will be encrypted and cannot be linked to your identity.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Already Voted Message -->
+        <div id="votedMessage" class="voted-message" style="display: none;" role="alert">
+            <span class="icon" aria-hidden="true">✅</span>
+            <h2>You have already voted!</h2>
+            <p>Thank you for participating in this election. Your vote has been securely recorded.</p>
+            <div class="voted-actions">
+                <a href="/results" class="btn btn-primary">View Results</a>
+                <a href="/verify" class="btn btn-secondary">Verify Your Vote</a>
+            </div>
+        </div>
+
+        <!-- Main Voting Section -->
+        <main id="votingMain" style="display: none;">
+            <!-- Progress Indicator -->
+            <div class="progress-container" role="region" aria-label="Voting progress">
+                <div class="progress-steps">
+                    <div class="progress-step active" data-step="select">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Select Candidate</div>
+                    </div>
+                    <div class="progress-step" data-step="review">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Review</div>
+                    </div>
+                    <div class="progress-step" data-step="confirm">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Confirm</div>
+                    </div>
+                    <div class="progress-step" data-step="receipt">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Receipt</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ballot Section -->
+            <section id="ballotSection" class="ballot-section" role="region" aria-labelledby="ballot-heading">
+                <div class="section-header">
+                    <h2 id="ballot-heading">Select Your Candidate</h2>
+                    <p class="ballot-instructions">Click on a candidate to view details and cast your vote. You can change your selection until you submit.</p>
+                </div>
+
+                <div id="candidatesContainer" class="candidates-grid" role="radiogroup" aria-labelledby="ballot-heading"></div>
+
+                <div class="ballot-actions">
+                    <button id="reviewVoteBtn" class="btn btn-primary btn-lg" disabled aria-label="Review your vote selection">
+                        Review My Vote →
+                    </button>
+                </div>
+            </section>
+
+            <!-- Review Section -->
+            <section id="reviewSection" class="review-section" style="display: none;" role="region" aria-labelledby="review-heading">
+                <div class="section-header">
+                    <h2 id="review-heading">Review Your Vote</h2>
+                    <p class="review-instructions">Please review your selection carefully before submitting. Once submitted, your vote cannot be changed.</p>
+                </div>
+
+                <div id="reviewContent" class="review-content"></div>
+
+                <div class="important-notice" role="alert">
+                    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                    </svg>
+                    <div>
+                        <strong>Important:</strong>
+                        <ul>
+                            <li>Your vote will be encrypted and recorded anonymously</li>
+                            <li>Once submitted, your vote cannot be changed</li>
+                            <li>You will receive a verification code to confirm your vote was counted</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="review-actions">
+                    <button id="backToSelectBtn" class="btn btn-secondary">← Back to Selection</button>
+                    <button id="submitVoteBtn" class="btn btn-primary btn-lg">Submit My Vote</button>
+                </div>
+            </section>
+
+            <!-- Receipt Section -->
+            <section id="receiptSection" class="receipt-section" style="display: none;" role="region" aria-labelledby="receipt-heading">
+                <div class="success-icon" aria-hidden="true">✓</div>
+                <h2 id="receipt-heading">Vote Successfully Recorded</h2>
+                <p class="receipt-subtitle">Thank you for voting! Your vote has been securely encrypted and recorded.</p>
+
+                <div class="verification-card">
+                    <h3>Your Verification Receipt</h3>
+                    <div class="verification-code-display">
+                        <label for="verificationCodeText">Verification Code:</label>
+                        <input type="text" id="verificationCodeText" class="verification-code" readonly aria-label="Your verification code">
+                        <button id="copyCodeBtn" class="btn btn-sm" aria-label="Copy verification code">Copy</button>
+                    </div>
+                    <div class="receipt-details">
+                        <div class="receipt-row">
+                            <span>Timestamp:</span>
+                            <span id="receiptTimestamp"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Receipt Hash:</span>
+                            <span id="receiptHash" class="hash-value"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="receipt-instructions" role="region" aria-label="Important instructions">
+                    <h4>📝 Save Your Verification Code</h4>
+                    <p><strong>Important:</strong> Save this verification code in a secure place. You can use it to:</p>
+                    <ul>
+                        <li>Verify your vote was counted on the public audit page</li>
+                        <li>Confirm your vote remains in the system</li>
+                        <li>Check the integrity of the election results</li>
+                    </ul>
+                    <p class="privacy-note">🔒 <strong>Privacy:</strong> This code cannot be used to see HOW you voted - only that your vote was counted. Your vote remains completely anonymous.</p>
+                </div>
+
+                <div class="receipt-actions">
+                    <button id="printReceiptBtn" class="btn btn-secondary" aria-label="Print receipt">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M5 1a2 2 0 0 0-2 2v1h10V3a2 2 0 0 0-2-2H5zm6 8H5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1z"/>
+                            <path d="M0 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2H2a2 2 0 0 1-2-2V7zm2.5 1a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+                        </svg>
+                        Print Receipt
+                    </button>
+                    <a href="/results" class="btn btn-primary">View Results</a>
+                    <a href="/verify" class="btn btn-secondary">Verify Your Vote</a>
+                </div>
+            </section>
+        </main>
+
+        <div id="errorMessage" class="error-message" style="display: none;" role="alert"></div>
+
+        <footer class="footer" role="contentinfo">
+            <p>&copy; 2025 SecureVote System. All rights reserved.</p>
+            <p class="footer-links">
+                <a href="/verify">Verify Vote</a> | 
+                <a href="/results">Results</a> | 
+                <a href="/help">Help</a> | 
+                <a href="/privacy">Privacy Policy</a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Final Confirmation Modal -->
+    <div id="confirmModal" class="modal" style="display: none;" role="dialog" aria-labelledby="confirm-heading" aria-modal="true">
+        <div class="modal-content">
+            <h2 id="confirm-heading">Final Confirmation</h2>
+            <p class="modal-warning">Are you absolutely sure you want to submit this vote?</p>
+            <div id="candidateConfirm" class="candidate-confirm"></div>
+            <div class="confirmation-checks">
+                <p><strong>⚠️ This action is final and cannot be undone.</strong></p>
+                <p>Your vote will be:</p>
+                <ul>
+                    <li>✓ Encrypted using SHA-256</li>
+                    <li>✓ Recorded anonymously</li>
+                    <li>✓ Permanently stored in the secure database</li>
+                    <li>✓ Verifiable using your receipt code</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelVote" class="btn btn-secondary">Cancel</button>
+                <button id="confirmVote" class="btn btn-danger">Yes, Submit My Vote</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/vote.js"></script>
+</body>
+</html>

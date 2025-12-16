@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Vote - SecureVote 2025</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar secure-navbar" role="navigation">
+            <div class="logo">
+                <span class="icon">🔍</span>
+                <h2>SecureVote 2025 - Verification</h2>
+                <span class="security-badge">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+                    </svg>
+                    HTTPS
+                </span>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="btn btn-sm">Home</a>
+                <a href="/results" class="btn btn-sm">Results</a>
+            </div>
+        </nav>
+
+        <div class="verification-page">
+            <div class="verification-header">
+                <h1>Verify Your Vote</h1>
+                <p>Enter your verification code to confirm your vote was recorded and counted</p>
+            </div>
+
+            <div class="verification-info-box">
+                <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                </svg>
+                <div>
+                    <h3>Why Verify?</h3>
+                    <p>Verification ensures:</p>
+                    <ul>
+                        <li>✓ Your vote was successfully recorded in the system</li>
+                        <li>✓ Your vote is included in the final count</li>
+                        <li>✓ The integrity of the election process</li>
+                        <li>✓ Transparency and public auditability</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="verification-form-container">
+                <form id="verificationForm" class="verification-form">
+                    <div class="form-group">
+                        <label for="verificationCode">Verification Code</label>
+                        <input 
+                            type="text" 
+                            id="verificationCode" 
+                            name="verificationCode" 
+                            placeholder="XXXX-XXXX-XXXX-XXXX"
+                            pattern="[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}"
+                            maxlength="19"
+                            required
+                            aria-label="Enter your verification code"
+                            autocomplete="off"
+                        >
+                        <small>Enter the 16-character code from your receipt (format: XXXX-XXXX-XXXX-XXXX)</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">Verify My Vote</button>
+                </form>
+            </div>
+
+            <div id="verificationResult" class="verification-result" style="display: none;"></div>
+
+            <div class="privacy-guarantee">
+                <h3>🔒 Your Privacy is Protected</h3>
+                <p>The verification code <strong>only confirms your vote was counted</strong> - it does NOT reveal how you voted.</p>
+                <p>Your ballot remains completely anonymous and cannot be traced back to you.</p>
+            </div>
+
+            <div class="help-section">
+                <h3>Need Help?</h3>
+                <ul>
+                    <li><strong>Lost your code?</strong> Unfortunately, verification codes cannot be recovered for security reasons. However, your vote was still recorded successfully.</li>
+                    <li><strong>Code not working?</strong> Double-check the code format and ensure all characters are correct (excluding O, 0, 1, I).</li>
+                    <li><strong>Questions?</strong> Contact election support for assistance.</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>&copy; 2025 SecureVote System. All rights reserved.</p>
+            <p class="footer-links">
+                <a href="/vote">Vote</a> | 
+                <a href="/results">Results</a> | 
+                <a href="/help">Help</a> | 
+                <a href="/privacy">Privacy Policy</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="/js/verify.js"></script>
+</body>
+</html>
